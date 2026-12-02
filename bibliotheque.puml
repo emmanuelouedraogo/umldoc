@@ -1,0 +1,61 @@
+@startuml Diagramme de classes - TP Bibliothèque
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam defaultFontName "Segoe UI"
+
+title Modèle de domaine : Gestion de bibliothèque
+
+class Livre {
+- isbn : String
+- titre : String
+- annee : int
+  + getTitre() : String
+  + estDisponible() : boolean
+}
+
+class Auteur {
+- nom : String
+- prenom : String
+}
+
+class Adherent {
+- numero : String
+- nom : String
+- email : String
+  + emprunter(l : Livre) : Emprunt
+  + rendre(e : Emprunt) : void
+}
+
+class Emprunt {
+- dateDebut : Date
+- dateRetourPrevue : Date
+  + estEnRetard() : boolean
+  + duree() : int
+}
+
+class Bibliotheque {
+- nom : String
+  + rechercher(t : String) : Livre
+  + ajouterLivre(l : Livre) : void
+}
+
+enum StatutEmprunt {
+  EN_COURS
+  RENDU
+  EN_RETARD
+}
+
+' --- Relations ---
+Livre "1..*" -- "1..*" Auteur : écrit par >
+Bibliotheque "1" o-- "*" Livre : contient
+Adherent "1" -- "*" Emprunt : réalise
+Emprunt "*" -- "1" Livre : concerne
+Emprunt --> StatutEmprunt : a pour état
+
+note right of Emprunt::estEnRetard
+  Retourne vrai si la date
+  du jour dépasse la
+  dateRetourPrevue.
+end note
+
+@enduml
