@@ -1,0 +1,93 @@
+@startuml Diagramme de classes - TP E-commerce
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam defaultFontName "Segoe UI"
+
+title Modèle de domaine : Boutique en ligne
+
+class Client {
+  - numero : String
+  - nom : String
+  - email : String
+  - adresse : String
+  + passerCommande(p : Panier) : Commande
+  + consulterHistorique() : List
+}
+
+class Catalogue {
+  - nom : String
+  + ajouterProduit(p : Produit) : void
+  + rechercher(critere : String) : List
+}
+
+class Produit {
+  - reference : String
+  - libelle : String
+  - prix : double
+  - stock : int
+  + estEnStock() : boolean
+  + decrementerStock(q : int) : void
+}
+
+class Panier {
+  - dateCreation : Date
+  + ajouter(pl : LignePanier) : void
+  + total() : double
+}
+
+class LignePanier {
+  - quantite : int
+  + sousTotal() : double
+}
+
+class Commande {
+  - numero : String
+  - dateCommande : Date
+  + valider() : void
+  + total() : double
+}
+
+class LigneCommande {
+  - quantite : int
+  - prixUnitaire : double
+  + sousTotal() : double
+}
+
+class Paiement {
+  - montant : double
+  - date : Date
+  + effectuer() : boolean
+}
+
+enum StatutCommande {
+  EN_ATTENTE
+  PAYEE
+  EXPEDIEE
+  LIVREE
+  ANNULEE
+}
+
+' --- Relations ---
+Client "1" -- "*" Commande : passe >
+Client "1" -- "0..1" Panier : possède >
+Panier "1" *-- "1..*" LignePanier : contient
+Commande "1" *-- "1..*" LigneCommande : contient
+LignePanier "1" -- "1" Produit : référence >
+LigneCommande "1" -- "1" Produit : référence >
+Catalogue "1" o-- "*" Produit : regroupe
+Commande "1" -- "0..1" Paiement : règle par >
+Commande --> StatutCommande : a pour état
+
+note right of Commande::valider
+  Contrôle le stock, crée le
+  paiement et passe le statut
+  à PAYEE si succès.
+end note
+
+note bottom of LigneCommande
+  On conserve prixUnitaire
+  pour figer le prix au moment
+  de l'achat (historisation).
+end note
+
+@enduml 

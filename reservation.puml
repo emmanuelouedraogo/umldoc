@@ -1,0 +1,70 @@
+@startuml Diagramme de classes - TP Réservation
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam defaultFontName "Segoe UI"
+
+title Modèle de domaine : Réservation de salles
+
+class Client {
+  - numero : String
+  - nom : String
+  - email : String
+  + reserver(s : Seance) : Reservation
+  + annuler(r : Reservation) : void
+}
+
+class Salle {
+  - numero : String
+  - capacite : int
+  - equipement : String
+  + estDisponible(d : Date) : boolean
+}
+
+class Seance {
+  - dateDebut : Date
+  - duree : int
+  - titre : String
+  + placesRestantes() : int
+}
+
+class Reservation {
+  - code : String
+  - dateReservation : Date
+  + confirmer() : void
+  + annuler() : void
+  + estActive() : boolean
+}
+
+class Etablissement {
+  - nom : String
+  + ajouterSalle(s : Salle) : void
+  + rechercherSalle(critere : String) : List
+}
+
+enum StatutReservation {
+  EN_ATTENTE
+  CONFIRMEE
+  ANNULEE
+}
+
+' --- Relations ---
+Client "1" -- "*" Reservation : effectue >
+Reservation "*" -- "1" Seance : porte sur >
+Seance "*" -- "1" Salle : se déroule dans >
+Etablissement "1" *-- "1..*" Salle : possède
+Reservation --> StatutReservation : a pour statut
+
+note right of Reservation::estActive
+  Retourne vrai si le statut
+  est CONFIRMEE et que la
+  séance n'est pas passée.
+end note
+
+note bottom of Seance
+  Une séance peut accueillir
+  plusieurs réservations dans
+  la limite de la capacité
+  de la salle.
+end note
+
+@enduml 
